@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statistical Forecasting Harga Cabai Jawa Timur</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Ambient macOS Sonoma/Sequoia radial background layer -->
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-orb orb-crimson"></div>
+    <div class="ambient-orb orb-sage"></div>
+    <div class="ambient-orb orb-sky"></div>
+  </div>
+
+  <!-- Sticky Frosted Glass Top Header & Segmented Tab Navigation -->
+  <header class="top-glass-header" role="banner">
+    <div class="header-inner">
+      <div class="header-primary-row">
+        <div class="brand-lockup">
+          <!-- Custom macOS Squircle SVG Brand Icon: Chili Silhouette + Forecast Trendline -->
+          <div class="brand-squircle" aria-hidden="true">
+            <svg viewBox="0 0 42 42" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chiliAppBg" x1="4" y1="2" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#EF4444" />
+                  <stop offset="45%" stop-color="#DC2626" />
+                  <stop offset="100%" stop-color="#991B1B" />
+                </linearGradient>
+                <linearGradient id="glassShine" x1="21" y1="0" x2="21" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0" />
+                </linearGradient>
+                <linearGradient id="chiliPodFill" x1="12" y1="11" x2="25" y2="33" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+                  <stop offset="100%" stop-color="#FEE2E2" stop-opacity="0.82" />
+                </linearGradient>
+              </defs>
+              <rect x="0.5" y="0.5" width="41" height="41" rx="11.5" fill="url(#chiliAppBg)" stroke="rgba(255,255,255,0.42)" />
+              <path d="M2 12C2 6.477 6.477 2 12 2H30C35.523 2 40 6.477 40 12V16C32 19.5 10 19.5 2 16V12Z" fill="url(#glassShine)" />
+              <!-- Calyx & stem -->
+              <path d="M21.8 8.0C23.0 7.1 24.7 7.4 25.4 8.6C24.1 9.5 22.7 10.6 22.2 12.2" stroke="#BBF7D0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M19.1 12.5C20.4 11.2 22.4 11.3 23.7 12.6C22.4 13.4 20.5 13.4 19.1 12.5Z" fill="#DCFCE7" fill-opacity="0.94" />
+              <!-- Sleek Cabai Rawit silhouette centered cleanly -->
+              <path d="M23.6 13.0C26.0 14.3 26.6 18.0 24.8 22.5C23.0 27.1 18.9 31.8 13.4 34.8C12.1 35.5 10.9 34.4 11.6 33.1C14.5 27.9 16.6 23.3 17.5 18.7C18.2 15.2 20.7 11.9 23.6 13.0Z" fill="url(#chiliPodFill)" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>Forecasting Harga Cabai Jawa Timur</h1>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <!-- Global Market Segment Filter (syncs all 5 tabs) -->
+          <div class="segment-filter-group" role="group" aria-label="Filter Segmen Pasar Global">
+            <span class="filter-label">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+              </svg>
+              Segmen
+            </span>
+            <div class="segmented-control compact" id="global-segment-control">
+              <button type="button" class="seg-btn is-active" data-segment="all" aria-pressed="true">Semua Pasar</button>
+              <button type="button" class="seg-btn" data-segment="Cabai_Rawit_Tradisional" aria-pressed="false">Tradisional</button>
+              <button type="button" class="seg-btn" data-segment="Cabai_Rawit_Modern" aria-pressed="false">Modern</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Segmented Control Navigation Tabs -->
+      <nav class="top-tabs-scroll" aria-label="Navigasi Analitik Utama">
+        <div class="segmented-control tabs-bar" role="tablist" id="main-tab-list">
+          <button type="button" class="tab-pill is-active" role="tab" id="tab-btn-overview" aria-selected="true" aria-controls="panel-overview" data-tab="overview">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>Ringkasan &amp; Audit Data</span>
+          </button>
+          <button type="button" class="tab-pill" role="tab" id="tab-btn-eda" aria-selected="false" aria-controls="panel-eda" data-tab="eda">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 3v18h18" />
+              <path d="M7 15l4-4 4 3 5-7" />
+            </svg>
+            <span>EDA &amp; Stasioneritas</span>
+          </button>
+          <button type="button" class="tab-pill" role="tab" id="tab-btn-cv" aria-selected="false" aria-controls="panel-cv" data-tab="cv">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20V10" />
+              <path d="M18 20V4" />
+              <path d="M6 20v-4" />
+            </svg>
+            <span>CV &amp; Seleksi Model</span>
+          </button>
+          <button type="button" class="tab-pill" role="tab" id="tab-btn-test" aria-selected="false" aria-controls="panel-test" data-tab="test">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+            <span>Peramalan &amp; Evaluasi Test</span>
+          </button>
+          <button type="button" class="tab-pill" role="tab" id="tab-btn-diagnostics" aria-selected="false" aria-controls="panel-diagnostics" data-tab="diagnostics">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+            <span>Diagnostik &amp; Metodologi</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Single-Column Container -->
+  <main class="dashboard-container" id="dashboard-main">
+    <!-- TAB 1: RINGKASAN & AUDIT DATA -->
+    <section class="tab-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-btn-overview">
+      <div class="section-header-row">
+        <div>
+          <h2>Ringkasan Eksekutif &amp; Audit Data</h2>
+          <p class="section-desc">Ikhtisar performa model juara, perbandingan level dan volatilitas pasar, serta audit kelengkapan data.</p>
+        </div>
+        <div class="inline-meta-badge" id="overview-scope-badge">Menampilkan: Kedua Segmen Pasar</div>
+      </div>
+
+      <div class="kpi-grid" id="overview-kpi-grid"></div>
+
+      <div class="glass-card chart-card">
+        <div class="card-header">
+          <div>
+            <h3>Lintasan Harga Harian Penuh (1.504 Hari Kalender)</h3>
+            <p class="card-sub">Garis putus-putus menandai awal periode uji 2025-02-01.</p>
+          </div>
+          <div class="card-controls">
+            <div class="segmented-control compact" id="overview-series-mode">
+              <button type="button" class="seg-btn is-active" data-mode="after">Setelah Prapemrosesan</button>
+              <button type="button" class="seg-btn" data-mode="before">Mentah Sebelum Imputasi</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-legend" id="overview-series-legend"></div>
+        <div class="chart-stage" id="chart-overview-series"></div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="glass-card table-card">
+          <div class="card-header">
+            <div>
+              <h3>Audit Pemisahan Kronologis &amp; Gap Data</h3>
+              <p class="card-sub">Verifikasi aturan anti-leakage sebelum prapemrosesan.</p>
+            </div>
+          </div>
+          <div class="audit-grid" id="overview-audit-cards"></div>
+        </div>
+
+        <div class="glass-card table-card">
+          <div class="card-header">
+            <div>
+              <h3>Ringkasan Deteksi Outlier (Train Only)</h3>
+              <p class="card-sub">Flagging diagnostik dilakukan; seluruh observasi ekstrem asli dipertahankan (0 dihapus).</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="overview-outlier-table"></div>
+        </div>
+      </div>
+
+      <div class="glass-card table-card">
+        <div class="card-header">
+          <div>
+            <h3>Statistik Deskriptif Train: Sebelum vs Sesudah Causal Forward-Fill</h3>
+            <p class="card-sub">Imputasi hanya mengisi 74 hari kosong pada Tradisional dan 10 hari pada Modern di dalam train tanpa menggeser distribusi secara material.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="overview-stats-table"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EDA & STASIONERITAS -->
+    <section class="tab-panel" id="panel-eda" role="tabpanel" aria-labelledby="tab-btn-eda" hidden>
+      <div class="section-header-row">
+        <div>
+          <h2>Eksplorasi Pola Musiman &amp; Uji Stasioneritas</h2>
+          <p class="section-desc">Analisis siklus tahunan, korelasi antar pasar, dan uji stasioneritas pada data latih.</p>
+        </div>
+        <div class="inline-meta-badge" id="eda-scope-badge">Menampilkan: Kedua Segmen Pasar</div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Profil Musiman 12 Bulan Kalender (Train)</h3>
+              <p class="card-sub">Rata-rata harga per bulan kalender (Jan–Des) untuk mendeteksi puncak musiman tahunan.</p>
+            </div>
+          </div>
+          <div class="chart-legend" id="eda-seasonal-legend"></div>
+          <div class="chart-stage" id="chart-eda-seasonal"></div>
+        </div>
+
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Rata-Rata Bulanan Sepanjang Periode (2022–2026)</h3>
+              <p class="card-sub">37 bulan train ditambah 12 bulan penuh test simetris (Februari 2025 s.d. Januari 2026).</p>
+            </div>
+          </div>
+          <div class="chart-legend" id="eda-monthly-legend"></div>
+          <div class="chart-stage" id="chart-eda-monthly"></div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="glass-card table-card">
+          <div class="card-header">
+            <div>
+              <h3>Korelasi Antar Segmen Pasar (Train)</h3>
+              <p class="card-sub">Perbedaan mencolok antara korelasi tren level dan fluktuasi harian (first difference).</p>
+            </div>
+          </div>
+          <div class="corr-cards" id="eda-correlation-cards"></div>
+        </div>
+
+        <div class="glass-card table-card">
+          <div class="card-header">
+            <div>
+              <h3>Panduan Identifikasi Orde (ACF / PACF Train)</h3>
+              <p class="card-sub">Sinyal lag signifikan pada first-difference dan siklus mingguan s = 7 untuk kandidat model.</p>
+            </div>
+          </div>
+          <div class="guidance-cards" id="eda-guidance-cards"></div>
+        </div>
+      </div>
+
+      <div class="glass-card table-card">
+        <div class="card-header">
+          <div>
+            <h3>Hasil Uji Stasioneritas ADF &amp; KPSS (24 Kombinasi Train)</h3>
+            <p class="card-sub">Perbandingan sensitivitas antara seri train hasil forward-fill (N = 1.127) vs segmen mentah berurutan terpanjang.</p>
+          </div>
+          <div class="card-controls">
+            <div class="segmented-control compact" id="eda-stationarity-filter">
+              <button type="button" class="seg-btn is-active" data-sample="all">Semua Sampel</button>
+              <button type="button" class="seg-btn" data-sample="Train forward-filled">Train Forward-Filled</button>
+              <button type="button" class="seg-btn" data-sample="Longest raw contiguous train segment">Segmen Mentah Terpanjang</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap" id="eda-stationarity-table"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CV & SELEKSI MODEL -->
+    <section class="tab-panel" id="panel-cv" role="tabpanel" aria-labelledby="tab-btn-cv" hidden>
+      <div class="section-header-row">
+        <div>
+          <h2>Validasi Silang &amp; Seleksi Model (70 Kandidat)</h2>
+          <p class="section-desc">Evaluasi 6-fold rolling-origin CV pada 5 keluarga model dengan penentuan juara berbasis MAE terendah.</p>
+        </div>
+        <div class="inline-meta-badge" id="cv-scope-badge">Menampilkan: Kedua Segmen Pasar</div>
+      </div>
+
+      <div class="kpi-grid" id="cv-kpi-grid"></div>
+
+      <!-- Strict unit separation: Rp chart on left, % chart on right -->
+      <div class="two-col-grid">
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Pemenang Tiap Keluarga: Error Nilai (Rp)</h3>
+              <p class="card-sub">Sumbu khusus satuan Rupiah untuk MAE &amp; RMSE rata-rata 6-fold CV (lebih rendah lebih baik).</p>
+            </div>
+          </div>
+          <div class="chart-legend" id="cv-family-rp-legend"></div>
+          <div class="chart-stage" id="chart-cv-family-rp"></div>
+        </div>
+
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Pemenang Tiap Keluarga: Error Persentase (%)</h3>
+              <p class="card-sub">Sumbu khusus satuan Persen (%) untuk MAPE &amp; sMAPE rata-rata 6-fold CV (terpisah dari Rp).</p>
+            </div>
+          </div>
+          <div class="chart-legend" id="cv-family-pct-legend"></div>
+          <div class="chart-stage" id="chart-cv-family-pct"></div>
+        </div>
+      </div>
+
+      <div class="glass-card chart-card">
+        <div class="card-header">
+          <div>
+            <h3>Stabilitas Error Antar-Fold (Fold 1 s.d. Fold 6)</h3>
+            <p class="card-sub">Lintasan MAE per bulan validasi (2024-08 s.d. 2025-01) untuk 5 model pemenang tiap keluarga.</p>
+          </div>
+          <div class="card-controls" id="cv-fold-series-note"></div>
+        </div>
+        <div class="chart-legend" id="cv-folds-legend"></div>
+        <div class="chart-stage" id="chart-cv-folds"></div>
+      </div>
+
+      <div class="glass-card table-card">
+        <div class="card-header">
+          <div>
+            <h3>Peringkat Lengkap Kandidat CV (70 Evaluasi)</h3>
+            <p class="card-sub">Diurutkan berdasarkan mean CV MAE terendah beserta perbandingan persentase terhadap Seasonal Na&iuml;ve.</p>
+          </div>
+          <div class="card-controls">
+            <div class="segmented-control compact" id="cv-family-filter">
+              <button type="button" class="seg-btn is-active" data-family="all">Semua Keluarga</button>
+              <button type="button" class="seg-btn" data-family="Ridge">Ridge</button>
+              <button type="button" class="seg-btn" data-family="Fourier SARIMAX">Fourier SARIMAX</button>
+              <button type="button" class="seg-btn" data-family="SARIMA">SARIMA</button>
+              <button type="button" class="seg-btn" data-family="ETS">ETS</button>
+              <button type="button" class="seg-btn" data-family="Baseline">Baseline</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap" id="cv-candidates-table"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PERAMALAN & EVALUASI TEST -->
+    <section class="tab-panel" id="panel-test" role="tabpanel" aria-labelledby="tab-btn-test" hidden>
+      <div class="section-header-row">
+        <div>
+          <h2>Peramalan &amp; Evaluasi Holdout Test</h2>
+          <p class="section-desc">Pengujian pada 377 hari holdout mentah serta evaluasi bulanan simetris 12 bulan penuh (2025-02 s.d. 2026-01).</p>
+        </div>
+        <div class="inline-meta-badge" id="test-scope-badge">Menampilkan: Kedua Segmen Pasar</div>
+      </div>
+
+      <!-- Local Forecast Mode & Resolution Controls -->
+      <div class="glass-card control-bar-card">
+        <div class="control-group">
+          <span class="control-label">Mode Evaluasi:</span>
+          <div class="segmented-control compact" id="test-mode-control">
+            <button type="button" class="seg-btn is-active" data-mode="static_377day">Statis 377 Hari</button>
+            <button type="button" class="seg-btn" data-mode="rolling_7day_blocks">Rolling 7-Hari</button>
+            <button type="button" class="seg-btn" data-mode="rolling_1step">Rolling 1-Step</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Resolusi Grafik:</span>
+          <div class="segmented-control compact" id="test-granularity-control">
+            <button type="button" class="seg-btn is-active" data-granularity="daily">Harian (Observasi Tersedia)</button>
+            <button type="button" class="seg-btn" data-granularity="monthly">Bulanan Simetris (12 Bulan)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Pembanding:</span>
+          <div class="segmented-control compact" id="test-overlay-control">
+            <button type="button" class="seg-btn is-active" data-overlay="champion_ci">Juara + 95% CI</button>
+            <button type="button" class="seg-btn" data-overlay="all_winners">Semua 5 Pemenang</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="test-kpi-grid"></div>
+
+      <div class="glass-card chart-card">
+        <div class="card-header">
+          <div>
+            <h3>Proyeksi Harga Masa Depan (Ex-Ante Forecast)</h3>
+            <p class="card-sub" id="test-future-chart-sub"></p>
+          </div>
+          <div class="card-controls">
+            <div class="segmented-control compact" id="test-future-horizon">
+              <button type="button" class="seg-btn" data-horizon="30">30 Hari</button>
+              <button type="button" class="seg-btn is-active" data-horizon="90">90 Hari</button>
+              <button type="button" class="seg-btn" data-horizon="360">360 Hari</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-legend" id="test-future-legend"></div>
+        <div class="chart-stage" id="chart-test-future"></div>
+      </div>
+
+      <div class="glass-card chart-card">
+        <div class="card-header">
+          <div>
+            <h3 id="test-forecast-chart-title">Aktual Holdout vs Peramalan Model</h3>
+            <p class="card-sub" id="test-forecast-chart-sub">Pita semi-transparan menunjukkan interval kepercayaan 95% berbasis RMSE CV (tanpa kalibrasi test).</p>
+          </div>
+        </div>
+        <div class="chart-legend" id="test-forecast-legend"></div>
+        <div class="chart-stage" id="chart-test-forecast"></div>
+      </div>
+
+      <!-- Dual separated charts for Test metrics: Rp vs % -->
+      <div class="two-col-grid">
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Performa Test 5 Pemenang: Satuan Rupiah (Rp)</h3>
+              <p class="card-sub">MAE &amp; RMSE pada mode dan resolusi yang dipilih (sumbu khusus Rp).</p>
+            </div>
+          </div>
+          <div class="chart-legend" id="test-metrics-rp-legend"></div>
+          <div class="chart-stage" id="chart-test-metrics-rp"></div>
+        </div>
+
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Performa Test 5 Pemenang: Satuan Persen (%)</h3>
+              <p class="card-sub">MAPE &amp; sMAPE pada mode dan resolusi yang dipilih (sumbu khusus %).</p>
+            </div>
+          </div>
+          <div class="chart-legend" id="test-metrics-pct-legend"></div>
+          <div class="chart-stage" id="chart-test-metrics-pct"></div>
+        </div>
+      </div>
+
+      <div class="glass-card chart-card">
+        <div class="card-header">
+          <div>
+            <h3>Error Absolut Bulanan Simetris (2025-02 s.d. 2026-01)</h3>
+            <p class="card-sub">Selisih absolut antara rata-rata aktual dan prediksi juara per bulan penuh tanpa 12 hari parsial Februari 2026.</p>
+          </div>
+        </div>
+        <div class="chart-legend" id="test-monthly-err-legend"></div>
+        <div class="chart-stage" id="chart-test-monthly-err"></div>
+      </div>
+
+      <div class="glass-card table-card">
+        <div class="card-header">
+          <div>
+            <h3>Tabel Metrik Evaluasi Holdout Test</h3>
+            <p class="card-sub">Perbandingan metrik model pemenang keluarga sesuai mode dan resolusi yang aktif.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="test-metrics-table"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DIAGNOSTIK & METODOLOGI -->
+    <section class="tab-panel" id="panel-diagnostics" role="tabpanel" aria-labelledby="tab-btn-diagnostics" hidden>
+      <div class="section-header-row">
+        <div>
+          <h2>Diagnostik Residual &amp; Catatan Metodologi</h2>
+          <p class="section-desc">Evaluasi autokorelasi residual model juara serta ringkasan protokol anti-leakage.</p>
+        </div>
+        <div class="inline-meta-badge" id="diag-scope-badge">Menampilkan: Kedua Segmen Pasar</div>
+      </div>
+
+      <div class="kpi-grid" id="diag-summary-cards"></div>
+
+      <!-- Dual separated charts for Ljung-Box: Q Statistic vs p-value -->
+      <div class="two-col-grid">
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Statistik Uji Ljung-Box (Q-Stat) per Lag</h3>
+              <p class="card-sub">Sumbu khusus besaran statistik Q pada lag 7, 14, dan 28 hari.</p>
+            </div>
+          </div>
+          <div class="chart-legend" id="diag-lb-stat-legend"></div>
+          <div class="chart-stage" id="chart-diag-lb-stat"></div>
+        </div>
+
+        <div class="glass-card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Nilai p-Value Ljung-Box vs Ambang &alpha; = 0,05</h3>
+              <p class="card-sub">Sumbu probabilitas [0–1] terpisah dari Q-stat. Nilai p &ge; 0,05 menandakan tidak ada autokorelasi signifikan.</p>
+            </div>
+          </div>
+          <div class="chart-legend" id="diag-lb-pval-legend"></div>
+          <div class="chart-stage" id="chart-diag-lb-pval"></div>
+        </div>
+      </div>
+
+      <div class="glass-card table-card">
+        <div class="card-header">
+          <div>
+            <h3>Rincian Uji Autokorelasi Residual Ljung-Box</h3>
+            <p class="card-sub">Dihitung pada n = 1.097 residual in-sample masing-masing model juara.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="diag-lb-table"></div>
+      </div>
+
+      <div class="glass-card table-card">
+        <div class="card-header">
+          <div>
+            <h3>Daftar Verifikasi Protokol Anti-Leakage &amp; Evaluasi</h3>
+            <p class="card-sub">Aturan metodologis terkunci dari Notebook 01 &amp; Notebook 02 sebagai acuan resmi laporan UAS.</p>
+          </div>
+        </div>
+        <div class="protocol-grid" id="diag-protocol-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Offline Data Payloads -->
+  <script src="./data/eda_preprocessing.js"></script>
+  <script src="./data/modeling_results.js"></script>
+  <!-- Interactive Dashboard Engine -->
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+{
+  "source_files": {
+    "final_komoditas_tradisional_cabai_merah_2022_2026.csv": {
+      "market": "Pasar Tradisional",
+      "commodity": "Cabai Merah",
+      "rows": 1417,
+      "unique_dates": 1417,
+      "date_start": "2022-01-01",
+      "date_end": "2026-02-12"
+    },
+    "final_komoditas_modern_cabai_merah_2022_2026.csv": {
+      "market": "Pasar Modern",
+      "commodity": "Cabai Merah",
+      "rows": 1493,
+      "unique_dates": 1493,
+      "date_start": "2022-01-01",
+      "date_end": "2026-02-12"
+    },
+    "final_komoditas_tradisional_cabai_rawit_2022_2026.csv": {
+      "market": "Pasar Tradisional",
+      "commodity": "Cabai Rawit",
+      "rows": 1417,
+      "unique_dates": 1417,
+      "date_start": "2022-01-01",
+      "date_end": "2026-02-12"
+    },
+    "final_komoditas_modern_cabai_rawit_2022_2026.csv": {
+      "market": "Pasar Modern",
+      "commodity": "Cabai Rawit",
+      "rows": 1493,
+      "unique_dates": 1493,
+      "date_start": "2022-01-01",
+      "date_end": "2026-02-12"
+    }
+  },
+  "row_count_comparison": {
+    "pasar_tradisional_rows_per_file": 1417,
+    "pasar_modern_rows_per_file": 1493,
+    "full_calendar_days": 1504,
+    "calendar_start": "2022-01-01",
+    "calendar_end": "2026-02-12"
+  },
+  "master_rows": 1504,
+  "missing_calendar_days_per_column": {
+    "Cabai_Merah_Tradisional": 87,
+    "Cabai_Merah_Modern": 11,
+    "Cabai_Rawit_Tradisional": 87,
+    "Cabai_Rawit_Modern": 11
+  },
+  "imputation_performed": false
+}
