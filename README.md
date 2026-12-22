@@ -5,7 +5,7 @@ Proyek Praktikum Analisis Statistika Terapan: Komparasi dinamika harga, evaluasi
 ## Struktur Direktori
 - `data/` : Dataset mentah dan hasil prapemrosesan harga cabai rawit Jawa Timur.
 - `notebooks/` : Jupyter Notebook eksplorasi data, uji stasioneritas, 6-fold CV, evaluasi holdout, dan diagnostik.
-- `src/` : Modul fungsi pemodelan dan evaluasi.
+- `src/` : Modul penggabungan data (`data_merger.py`).
 - `generate_future_forecast.py` : Skrip pembangkit proyeksi ex-ante hingga 360 hari ke depan.
 - `dashboard/` : Aplikasi dashboard analitik interaktif berbasis web.
 
@@ -15,3 +15,5 @@ Proyek Praktikum Analisis Statistika Terapan: Komparasi dinamika harga, evaluasi
    ```bash
    cd dashboard
    python -m http.server 8765
+   ```
+3. Buka `http://localhost:8765` di browser.
