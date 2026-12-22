@@ -1,4 +1,3 @@
-@"
 # Forecasting Harga Cabai Rawit Jawa Timur
 
 Proyek Praktikum Analisis Statistika Terapan: Komparasi dinamika harga, evaluasi multi-horizon, dan proyeksi musiman Pasar Tradisional vs Pasar Modern di Jawa Timur (2022–2026) berbasis data PIHPS Nasional Bank Indonesia.
