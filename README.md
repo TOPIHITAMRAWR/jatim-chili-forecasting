@@ -93,4 +93,4 @@ jatim-chili-forecasting/
 - **Kebijakan rolling:** histori berkembang (*expanding*), parameter model di-refit pada batas bulan, dan blok evaluasi 7-hari bersifat non-overlapping (dipotong pada batas bulan).
 
 ## Sumber Data
-- **PIHPS Nasional (Pusat Informasi Harga Pangan Strategis) — Bank Indonesia** (periode 2022–2026, wilayah Jawa Timur).
+- [Indonesia PIHPS Food Commodity Prices Dataset](https://www.kaggle.com/datasets/muhyusuf1112/indonesia-commodity-price-based-piphs-source) (Kaggle) — bersumber dari **PIHPS Nasional (Pusat Informasi Harga Pangan Strategis) Bank Indonesia**, periode 2022–2026, wilayah Jawa Timur.
