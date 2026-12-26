@@ -16,18 +16,18 @@
   const SERIES_KEYS = ["Cabai_Rawit_Tradisional", "Cabai_Rawit_Modern"];
   const SERIES_META = {
     Cabai_Rawit_Tradisional: {
-      label: "Cabai Rawit Tradisional",
-      short: "Tradisional",
-      color: "#DC2626",
-      soft: "rgba(220, 38, 38, 0.14)",
+      label: "Pasar Tradisional",
+      short: "Pasar Tradisional",
+      color: "#B45309",
+      soft: "rgba(180, 83, 9, 0.14)",
       badgeClass: "badge-crimson",
       tone: "tone-crimson"
     },
     Cabai_Rawit_Modern: {
-      label: "Cabai Rawit Modern",
-      short: "Modern",
-      color: "#0284C7",
-      soft: "rgba(2, 132, 199, 0.14)",
+      label: "Pasar Modern",
+      short: "Pasar Modern",
+      color: "#0F5C6E",
+      soft: "rgba(15, 92, 110, 0.14)",
       badgeClass: "badge-modern",
       tone: "tone-modern"
     }
@@ -35,11 +35,11 @@
 
   const FAMILY_ORDER = ["Ridge", "Fourier SARIMAX", "SARIMA", "ETS", "Baseline"];
   const FAMILY_COLORS = {
-    Ridge: "#059669",
-    "Fourier SARIMAX": "#0284C7",
-    SARIMA: "#4F46E5",
-    ETS: "#D97706",
-    Baseline: "#64748B"
+    Ridge: "#0F5C6E",
+    "Fourier SARIMAX": "#B45309",
+    SARIMA: "#334155",
+    ETS: "#78716C",
+    Baseline: "#94A3B8"
   };
 
   const MODE_LABELS = {
@@ -76,6 +76,7 @@
 
   const state = {
     activeTab: "overview",
+    viewMode: "ringkas",
     segment: "all",
     overviewSeriesMode: "after",
     edaStationaritySample: "all",
@@ -84,7 +85,10 @@
     testMode: "static_377day",
     testGranularity: "daily",
     testOverlay: "champion_ci",
-    futureHorizon: 90,
+    futureHorizon: 360,
+    recCalcChannel: "Cabai_Rawit_Tradisional",
+    recCalcMonth: "",
+    recCalcKg: 100,
     mutedSeries: {}
   };
 
@@ -133,8 +137,33 @@
   }
 
   function scopeLabel() {
-    if (state.segment === "all") return "Menampilkan: Kedua Segmen Pasar";
+    if (state.segment === "all") return "Menampilkan: Kedua Kanal Pasar";
     return "Menampilkan: " + SERIES_META[state.segment].label;
+  }
+
+  const INDO_MONTHS = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
+
+  function formatMonthIndo(ym) {
+    const parts = String(ym || "").split("-");
+    if (parts.length !== 2) return String(ym || "");
+    const idx = Number(parts[1]) - 1;
+    return `${INDO_MONTHS[idx] || parts[1]} ${parts[0]}`;
+  }
+
+  function syncTabBarForViewMode(mode) {
+    const isRingkas = mode === "ringkas";
+    const labels = {
+      "tab-btn-overview": isRingkas ? "Ringkasan Harga" : "Ringkasan & Audit Data",
+      "tab-btn-test": isRingkas ? "Proyeksi Harga" : "Peramalan & Evaluasi Test",
+      "tab-btn-recommendations": isRingkas ? "Rekomendasi & Simulasi" : "Rekomendasi"
+    };
+    Object.entries(labels).forEach(([id, text]) => {
+      const span = document.querySelector(`#${id} span`);
+      if (span) span.textContent = text;
+    });
   }
 
   function svgIcon(name) {
@@ -815,45 +844,92 @@
       testMetrics.find((r) => r.series === series && r.mode === mode && r.model === model);
 
     const kpiCards = [];
-    active.forEach((sk) => {
-      const m = SERIES_META[sk];
-      const st = stats.find((s) => s.Series === sk);
-      const cvPct = st ? (st["Std Dev"] / st.Mean) * 100 : 0;
-      const champ = champions[sk];
-      const testDaily = findTestMetric(sk, "static_377day", champ.model);
-      const testMonthly = findTestMetric(sk, "static_377day_monthly_12_full", champ.model);
+    if (state.viewMode === "ringkas") {
+      active.forEach((sk) => {
+        const m = SERIES_META[sk];
+        const st = stats.find((s) => s.Series === sk);
+        const cvPct = st ? (st["Std Dev"] / st.Mean) * 100 : 0;
+        const o = EDA.outlier_summary[sk];
+        const champ = champions[sk];
+        const testDaily = findTestMetric(sk, "static_377day", champ.model);
+        const accuracyPct = testDaily && Number.isFinite(testDaily.MAPE) ? 100 - testDaily.MAPE : null;
+        const jumpBadgeCls = jumpCount > 0 ? "badge-danger" : "badge-modern";
 
-      kpiCards.push(`
-        <article class="kpi-card ${m.tone}">
-          <div class="kpi-top">
-            <span class="kpi-label">Rata-Rata &amp; Volatilitas (${m.short})</span>
-            <span class="kpi-icon">${svgIcon("pulse")}</span>
-          </div>
-          <div class="kpi-value">${fmtRp(st.Mean)}</div>
-          <div class="kpi-meta">Std Dev <strong>${fmtRp(st["Std Dev"])}</strong> &bull; CV <strong>${fmtPct(cvPct, 2)}</strong> &bull; Rentang ${fmtRp(st.Min)}–${fmtRp(st.Max)}</div>
-        </article>
-      `);
+        kpiCards.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">Rata-Rata Harga (${m.short})</span>
+              <span class="kpi-icon">${svgIcon("pulse")}</span>
+            </div>
+            <div class="kpi-value">${fmtRp(st.Mean)}</div>
+            <div class="kpi-meta">Rentang historis <strong>${fmtRp(st.Min)}</strong> s.d. <strong>${fmtRp(st.Max)}</strong> per kg</div>
+          </article>
+        `);
 
-      kpiCards.push(`
-        <article class="kpi-card tone-emerald">
-          <div class="kpi-top">
-            <span class="kpi-label">Juara CV &amp; Holdout (${m.short})</span>
-            <span class="kpi-icon">${svgIcon("award")}</span>
-          </div>
-          <div class="kpi-value compact-model">${escapeHtml(champ.model)}</div>
-          <div class="kpi-meta">CV MAE <strong>${fmtRp(champ.cv_metrics.MAE, 1)}</strong> &bull; Uji Statis Harian MAE <strong>${fmtRp(testDaily?.MAE, 1)}</strong> (n=${testDaily?.n}) &bull; Bulanan <strong>${fmtRp(testMonthly?.MAE, 1)}</strong></div>
-        </article>
-      `);
-    });
+        kpiCards.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">Tingkat Gejolak Harga (${m.short})</span>
+              <span class="kpi-icon">${svgIcon("target")}</span>
+            </div>
+            <div class="kpi-value">${fmtPct(cvPct, 1)}</div>
+            <div class="kpi-meta">Lonjakan &gt;20% dalam sehari: <span class="badge ${jumpBadgeCls}">${fmtInt(jumpCount)} kali</span></div>
+          </article>
+        `);
 
-    if (active.length === 1) {
+        kpiCards.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">Akurasi Prediksi (${m.short})</span>
+              <span class="kpi-icon">${svgIcon("award")}</span>
+            </div>
+            <div class="kpi-value">${fmtPct(accuracyPct, 1)}</div>
+            <div class="kpi-meta">Dihitung dari 100% dikurangi rata-rata selisih prediksi (${fmtPct(testDaily?.MAPE, 2)})</div>
+          </article>
+        `);
+      });
+    } else {
+      active.forEach((sk) => {
+        const m = SERIES_META[sk];
+        const st = stats.find((s) => s.Series === sk);
+        const cvPct = st ? (st["Std Dev"] / st.Mean) * 100 : 0;
+        const champ = champions[sk];
+        const testDaily = findTestMetric(sk, "static_377day", champ.model);
+        const testMonthly = findTestMetric(sk, "static_377day_monthly_12_full", champ.model);
+
+        kpiCards.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">Rata-Rata &amp; Volatilitas (${m.short})</span>
+              <span class="kpi-icon">${svgIcon("pulse")}</span>
+            </div>
+            <div class="kpi-value">${fmtRp(st.Mean)}</div>
+            <div class="kpi-meta">Std Dev <strong>${fmtRp(st["Std Dev"])}</strong> &bull; CV <strong>${fmtPct(cvPct, 2)}</strong> &bull; Rentang ${fmtRp(st.Min)} s.d. ${fmtRp(st.Max)}</div>
+          </article>
+        `);
+
+        kpiCards.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">Juara CV &amp; Holdout (${m.short})</span>
+              <span class="kpi-icon">${svgIcon("award")}</span>
+            </div>
+            <div class="kpi-value compact-model">${escapeHtml(champ.model)}</div>
+            <div class="kpi-meta">CV MAE <strong>${fmtRp(champ.cv_metrics.MAE, 1)}</strong> &bull; Uji Statis Harian MAE <strong>${fmtRp(testDaily?.MAE, 1)}</strong> (n=${testDaily?.n}) &bull; Bulanan <strong>${fmtRp(testMonthly?.MAE, 1)}</strong></div>
+          </article>
+        `);
+      });
+    }
+
+    if (state.viewMode === "teknis" && active.length === 1) {
       const sk = active[0];
+      const m = SERIES_META[sk];
       const audit = EDA.preprocessing_audit;
       const champ = champions[sk];
       const testDaily = findTestMetric(sk, "static_377day", champ.model);
       const testRoll7 = findTestMetric(sk, "rolling_7day_blocks", champ.model);
       kpiCards.push(`
-        <article class="kpi-card tone-slate">
+        <article class="kpi-card ${m.tone}">
           <div class="kpi-top">
             <span class="kpi-label">Statis 377 Hari vs Rolling 7-Hari</span>
             <span class="kpi-icon">${svgIcon("target")}</span>
@@ -863,9 +939,9 @@
         </article>
       `);
       kpiCards.push(`
-        <article class="kpi-card tone-slate">
+        <article class="kpi-card ${m.tone}">
           <div class="kpi-top">
-            <span class="kpi-label">Audit Integritas Split (${SERIES_META[sk].short})</span>
+            <span class="kpi-label">Audit Integritas Split (${m.short})</span>
             <span class="kpi-icon">${svgIcon("shield")}</span>
           </div>
           <div class="kpi-value">1.127 / 377</div>
@@ -955,7 +1031,7 @@
             <td class="num-col">${fmtRp(o.price_level_iqr_upper_bound)}</td>
             <td class="num-col">${fmtInt(o.price_level_iqr_flag_count)}</td>
             <td class="num-col">${fmtInt(o.adjacent_day_price_change_iqr_flag_count)}</td>
-            <td class="num-col">${fmtInt(o.adjacent_day_pct_change_over_20_count)}</td>
+            <td class="num-col"><span class="badge badge-danger">${fmtInt(o.adjacent_day_pct_change_over_20_count)}</span></td>
             <td class="num-col"><span class="badge badge-emerald">${fmtInt(o.outliers_removed)}</span></td>
           </tr>
         `;
@@ -1208,7 +1284,7 @@
         </article>
       `);
       kpiHtml.push(`
-        <article class="kpi-card tone-slate">
+        <article class="kpi-card ${m.tone}">
           <div class="kpi-top">
             <span class="kpi-label">Runner-Up Non-Ridge (${m.short})</span>
             <span class="kpi-icon">${svgIcon("target")}</span>
@@ -1351,7 +1427,7 @@
 
     if (active.length === 1) {
       const sk = active[0];
-      noteEl.innerHTML = `<span class="badge ${SERIES_META[sk].badgeClass}">5 Keluarga — ${SERIES_META[sk].short}</span>`;
+      noteEl.innerHTML = `<span class="badge ${SERIES_META[sk].badgeClass}">5 Keluarga: ${SERIES_META[sk].short}</span>`;
       foldSeries = FAMILY_ORDER.map((fam) => {
         const fw = MOD.cv.family_winners.find((w) => w.series === sk && w.family === fam);
         const pts = MOD.cv.folds.map((f) => {
@@ -1371,10 +1447,10 @@
     } else {
       noteEl.innerHTML = `<span class="badge badge-slate">Juara Ridge vs Baseline Kedua Pasar</span>`;
       const pairs = [
-        { sk: "Cabai_Rawit_Tradisional", fam: "Ridge", label: "Tradisional — Ridge (Juara)", color: "#DC2626", dashed: false },
-        { sk: "Cabai_Rawit_Tradisional", fam: "Baseline", label: "Tradisional — Naive", color: "#F87171", dashed: true },
-        { sk: "Cabai_Rawit_Modern", fam: "Ridge", label: "Modern — Ridge (Juara)", color: "#0284C7", dashed: false },
-        { sk: "Cabai_Rawit_Modern", fam: "Baseline", label: "Modern — Naive", color: "#38BDF8", dashed: true }
+        { sk: "Cabai_Rawit_Tradisional", fam: "Ridge", label: "Tradisional: Ridge (Juara)", color: "#DC2626", dashed: false },
+        { sk: "Cabai_Rawit_Tradisional", fam: "Baseline", label: "Tradisional: Naive", color: "#F87171", dashed: true },
+        { sk: "Cabai_Rawit_Modern", fam: "Ridge", label: "Modern: Ridge (Juara)", color: "#0284C7", dashed: false },
+        { sk: "Cabai_Rawit_Modern", fam: "Baseline", label: "Modern: Naive", color: "#38BDF8", dashed: true }
       ];
       foldSeries = pairs.map((p) => {
         const fw = MOD.cv.family_winners.find((w) => w.series === p.sk && w.family === p.fam);
@@ -1472,10 +1548,28 @@
   function renderTest() {
     document.getElementById("test-scope-badge").textContent = scopeLabel();
     const active = activeSeriesList();
+    const isRingkas = state.viewMode === "ringkas";
     const mode = state.testMode;
     const gran = state.testGranularity;
     const metricMode = TEST_METRIC_MODES[gran][mode];
     const predKey = PRED_KEYS[gran][mode];
+
+    const testTitleEl = document.getElementById("test-section-title");
+    const testDescEl = document.getElementById("test-section-desc");
+    const futureTitleEl = document.getElementById("test-future-chart-title");
+    if (testTitleEl) {
+      testTitleEl.textContent = isRingkas ? "Proyeksi Harga" : "Peramalan & Evaluasi Holdout Test";
+    }
+    if (testDescEl) {
+      testDescEl.textContent = isRingkas
+        ? "Perkiraan harga cabai rawit untuk 360 hari ke depan berdasarkan pola historis dan musiman."
+        : "Pengujian pada 377 hari holdout mentah serta evaluasi bulanan simetris 12 bulan penuh (2025-02 s.d. 2026-01).";
+    }
+    if (futureTitleEl) {
+      futureTitleEl.textContent = isRingkas
+        ? "Proyeksi Harga 360 Hari ke Depan"
+        : "Proyeksi Harga Masa Depan (Ex-Ante Forecast)";
+    }
 
     // KPI Cards
     const kpiHtml = [];
@@ -1490,35 +1584,60 @@
       );
       const activeMetric = gran === "daily" ? dailyMetric : monthlyMetric;
 
-      kpiHtml.push(`
-        <article class="kpi-card ${m.tone}">
-          <div class="kpi-top">
-            <span class="kpi-label">${m.short} &bull; ${MODE_LABELS[mode]}</span>
-            <span class="kpi-icon">${svgIcon("target")}</span>
-          </div>
-          <div class="kpi-value">${fmtRp(activeMetric?.MAE, 1)} <span style="font-size:0.78rem;font-weight:500;color:var(--text-secondary)">MAE</span></div>
-          <div class="kpi-meta">Model Juara: <strong>${escapeHtml(champ.model)}</strong> &bull; n = ${activeMetric?.n} (${gran === "daily" ? "hari tersedia" : "bulan penuh"})</div>
-        </article>
-      `);
+      if (isRingkas) {
+        const accPct = activeMetric && Number.isFinite(activeMetric.MAPE) ? 100 - activeMetric.MAPE : null;
+        kpiHtml.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">Rata-Rata Selisih Prediksi (${m.short})</span>
+              <span class="kpi-icon">${svgIcon("target")}</span>
+            </div>
+            <div class="kpi-value">${fmtRp(activeMetric?.MAE, 1)}</div>
+            <div class="kpi-meta">Selisih rata-rata harian antara perkiraan dan harga nyata</div>
+          </article>
+        `);
+        kpiHtml.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">Tingkat Akurasi (${m.short})</span>
+              <span class="kpi-icon">${svgIcon("award")}</span>
+            </div>
+            <div class="kpi-value">${fmtPct(accPct, 1)}</div>
+            <div class="kpi-meta">Selisih persentase rata-rata: <strong>${fmtPct(activeMetric?.MAPE, 2)}</strong></div>
+          </article>
+        `);
+      } else {
+        kpiHtml.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">${m.short} &bull; ${MODE_LABELS[mode]}</span>
+              <span class="kpi-icon">${svgIcon("target")}</span>
+            </div>
+            <div class="kpi-value">${fmtRp(activeMetric?.MAE, 1)} <span style="font-size:0.78rem;font-weight:500;color:var(--text-secondary)">MAE</span></div>
+            <div class="kpi-meta">Model Juara: <strong>${escapeHtml(champ.model)}</strong> &bull; n = ${activeMetric?.n} (${gran === "daily" ? "hari tersedia" : "bulan penuh"})</div>
+          </article>
+        `);
 
-      kpiHtml.push(`
-        <article class="kpi-card tone-emerald">
-          <div class="kpi-top">
-            <span class="kpi-label">RMSE &amp; MAPE (${m.short})</span>
-            <span class="kpi-icon">${svgIcon("check")}</span>
-          </div>
-          <div class="kpi-value">${fmtPct(activeMetric?.MAPE, 2)} <span style="font-size:0.78rem;font-weight:500;color:var(--text-secondary)">MAPE</span></div>
-          <div class="kpi-meta">RMSE <strong>${fmtRp(activeMetric?.RMSE, 1)}</strong> &bull; sMAPE <strong>${fmtPct(activeMetric?.sMAPE, 2)}</strong> &bull; ${gran === "daily" ? "Bulanan MAE " + fmtRp(monthlyMetric?.MAE, 1) : "Harian MAE " + fmtRp(dailyMetric?.MAE, 1)}</div>
-        </article>
-      `);
+        kpiHtml.push(`
+          <article class="kpi-card ${m.tone}">
+            <div class="kpi-top">
+              <span class="kpi-label">RMSE &amp; MAPE (${m.short})</span>
+              <span class="kpi-icon">${svgIcon("check")}</span>
+            </div>
+            <div class="kpi-value">${fmtPct(activeMetric?.MAPE, 2)} <span style="font-size:0.78rem;font-weight:500;color:var(--text-secondary)">MAPE</span></div>
+            <div class="kpi-meta">RMSE <strong>${fmtRp(activeMetric?.RMSE, 1)}</strong> &bull; sMAPE <strong>${fmtPct(activeMetric?.sMAPE, 2)}</strong> &bull; ${gran === "daily" ? "Bulanan MAE " + fmtRp(monthlyMetric?.MAE, 1) : "Harian MAE " + fmtRp(dailyMetric?.MAE, 1)}</div>
+          </article>
+        `);
+      }
     });
     document.getElementById("test-kpi-grid").innerHTML = kpiHtml.join("");
 
-    const horizon = Number(state.futureHorizon);
+    const horizon = state.viewMode === "ringkas" ? 360 : Number(state.futureHorizon);
+    const effectiveHorizon = horizon;
     const startDate =
-      state.futureHorizon === 360
+      effectiveHorizon === 360
         ? "2022-01-01"
-        : state.futureHorizon === 30
+        : effectiveHorizon === 30
           ? "2025-08-01"
           : "2024-01-01";
     const historicalRows = EDA.series_after_preprocessing.filter(
@@ -1562,7 +1681,7 @@
 
       seriesList.push({
         key: `${sk}_actual`,
-        name: `${m.short} — Aktual`,
+        name: `${m.short}: Aktual`,
         color: m.color,
         values: labels.map((date) =>
           date <= "2026-02-12" ? historicalByDate.get(date)?.[sk] ?? null : null
@@ -1571,14 +1690,15 @@
       });
       seriesList.push({
         key: `${sk}_forecast`,
-        name:
-          state.futureHorizon === 30
-            ? `${m.short} — Prediksi Holdout & Proyeksi`
-            : `${m.short} — Fit Train, Prediksi Test & Proyeksi`,
+        name: isRingkas
+          ? `${m.short}: Perkiraan & Proyeksi`
+          : effectiveHorizon === 30
+            ? `${m.short}: Prediksi Holdout & Proyeksi`
+            : `${m.short}: Fit Train, Prediksi Test & Proyeksi`,
         color: m.color,
         values: labels.map((date) => {
           if (date < "2025-02-01") {
-            return state.futureHorizon === 30 ? null : insampleByDate.get(date) ?? null;
+            return effectiveHorizon === 30 ? null : insampleByDate.get(date) ?? null;
           }
           if (date <= "2026-02-12") return holdoutByDate.get(date)?.prediction ?? null;
           return futureByDate.get(date)?.prediction ?? null;
@@ -1588,7 +1708,7 @@
       });
       bands.push({
         key: `${sk}_future_ci`,
-        name: `${m.short} — Proyeksi 95% CI`,
+        name: `${m.short}: Proyeksi 95% CI`,
         color: m.color,
         fill: m.soft,
         lower: labels.map((date) => {
@@ -1604,14 +1724,14 @@
     });
 
     const insampleNote =
-      state.futureHorizon !== 30
+      !isRingkas && state.futureHorizon !== 30
         ? "Garis putus-putus sebelum 2025-02-01 merupakan in-sample fit pada data latih. "
         : "";
     document.getElementById("test-future-chart-sub").textContent =
       `Rentang historis aktif: ${startDate} s.d. 2026-02-12. ${insampleNote}` +
       (futureSummaries.length
-        ? `Ringkasan proyeksi ${horizon} hari ke depan — ${futureSummaries.join(" | ")}.`
-        : "Data proyeksi masa depan tidak tersedia untuk segmen yang dipilih.");
+        ? `Ringkasan proyeksi ${horizon} hari ke depan: ${futureSummaries.join(" | ")}.`
+        : "Data proyeksi masa depan tidak tersedia untuk kanal yang dipilih.");
 
     const rerenderFutureChart = () => {
       const legendItems = [
@@ -1645,7 +1765,7 @@
 
     // Forecast Chart Title & Subtitle
     document.getElementById("test-forecast-chart-title").textContent =
-      `Aktual Holdout vs Peramalan (${MODE_LABELS[mode]} — ${gran === "daily" ? "Harian (Observasi Tersedia)" : "Bulanan Simetris"})`;
+      `Aktual Holdout vs Peramalan (${MODE_LABELS[mode]}: ${gran === "daily" ? "Harian (Observasi Tersedia)" : "Bulanan Simetris"})`;
     document.getElementById("test-forecast-chart-sub").textContent =
       gran === "daily"
         ? "Garis aktual terputus pada tanggal tanpa observasi; pita menampilkan interval kepercayaan 95% berbasis RMSE CV."
@@ -1743,7 +1863,7 @@
         const seriesList = [
           {
             key: "trad_act",
-            name: "Tradisional — Aktual",
+            name: "Tradisional: Aktual",
             color: "#DC2626",
             values: tradArr.map((r) => r[actualKey]),
             strokeWidth: 2.0,
@@ -1751,7 +1871,7 @@
           },
           {
             key: "trad_pred",
-            name: "Tradisional — Prediksi Ridge",
+            name: "Tradisional: Prediksi Ridge",
             color: "#991B1B",
             values: tradArr.map((r) => r[predValKey]),
             strokeWidth: 2.0,
@@ -1760,7 +1880,7 @@
           },
           {
             key: "mod_act",
-            name: "Modern — Aktual",
+            name: "Modern: Aktual",
             color: "#0284C7",
             values: modArr.map((r) => r[actualKey]),
             strokeWidth: 2.0,
@@ -1768,7 +1888,7 @@
           },
           {
             key: "mod_pred",
-            name: "Modern — Prediksi Ridge",
+            name: "Modern: Prediksi Ridge",
             color: "#059669",
             values: modArr.map((r) => r[predValKey]),
             strokeWidth: 2.0,
@@ -2037,7 +2157,7 @@
         yFormat: (v) => fmtNum(v, 3),
         yUnitLabel: "Probabilitas p-Value",
         height: 270,
-        hRef: { value: 0.05, label: "Ambang alfa = 0,05", color: "#DC2626" }
+        hRef: { value: 0.05, label: "Ambang alfa = 0,05", color: "#B91C1C" }
       });
     };
     rerenderDiagCharts();
@@ -2122,6 +2242,213 @@
       .join("");
   }
 
+  /* -------------------- TAB: REKOMENDASI -------------------- */
+  function getRecMonths(seriesKey) {
+    const rows = (MOD.future_forecast_360d && MOD.future_forecast_360d[seriesKey]) || [];
+    const seen = new Set();
+    const months = [];
+    rows.forEach((r) => {
+      const ym = String(r.date || "").slice(0, 7);
+      if (ym && !seen.has(ym)) {
+        seen.add(ym);
+        months.push(ym);
+      }
+    });
+    return months.sort();
+  }
+
+  function classifySeasonalTier(delta) {
+    if (delta >= 5) return { label: "Tinggi", badgeCls: "badge-danger", deltaCls: "is-high", cardCls: "is-high" };
+    if (delta <= -5) return { label: "Landai", badgeCls: "badge-success", deltaCls: "is-down", cardCls: "is-low" };
+    return { label: "Normal", badgeCls: "badge-slate", deltaCls: "is-flat", cardCls: "" };
+  }
+
+  function renderRecommendations() {
+    const badge = document.getElementById("rec-scope-badge");
+    if (badge) badge.textContent = scopeLabel();
+
+    const active = activeSeriesList();
+    const statsByKey = {};
+    (EDA.descriptive_statistics || []).forEach((d) => {
+      statsByKey[d.Series] = d;
+    });
+
+    const getChampionModeMetric = (sk, mode) => {
+      const champ = MOD.cv && MOD.cv.champions && MOD.cv.champions[sk];
+      if (!champ) return null;
+      return (MOD.test_evaluation.metrics_daily_and_monthly || []).find(
+        (r) => r.series === sk && r.model === champ.model && r.mode === mode
+      ) || null;
+    };
+
+    // 1. Strategy Cards
+    const strategyEl = document.getElementById("rec-strategy-grid");
+    if (strategyEl) {
+      strategyEl.innerHTML = active
+        .map((sk) => {
+          const meta = SERIES_META[sk];
+          const out = (EDA.outlier_summary && EDA.outlier_summary[sk]) || {};
+          const st = statsByKey[sk] || {};
+          const spikeCount = Number(out.adjacent_day_pct_change_over_20_count || 0);
+          const cvPct = st.Mean ? (Number(st["Std Dev"]) / Number(st.Mean)) * 100 : 0;
+          const mStatic = getChampionModeMetric(sk, "static_377day");
+          const spikeBadgeCls = spikeCount > 0 ? "badge-danger" : "badge-modern";
+          const strategyDesc =
+            sk === "Cabai_Rawit_Tradisional"
+              ? "Gunakan respons stok cepat dengan pemantauan rolling 1 sampai 7 hari. Gejolak harian tinggi membuat perencanaan jangka panjang kurang akurat dibanding pembaruan pendek."
+              : "Cocok untuk perencanaan pasokan jangka menengah dengan kontrak terjadwal. Volatilitas harian lebih rendah sehingga proyeksi statis tetap relatif stabil.";
+
+          return `
+            <article class="strategy-card ${meta.tone}">
+              <div class="strategy-head">
+                <h4>${escapeHtml(meta.label)}</h4>
+                <span class="badge ${spikeBadgeCls}">Lonjakan &gt;20%: ${fmtInt(spikeCount)} kali</span>
+              </div>
+              <p class="strategy-desc">${strategyDesc}</p>
+              <div class="strategy-metrics">
+                <div class="strategy-metric-box">
+                  <div class="strategy-metric-label">Rata-Rata Harga</div>
+                  <div class="strategy-metric-val">${fmtRp(st.Mean)}</div>
+                </div>
+                <div class="strategy-metric-box">
+                  <div class="strategy-metric-label">Volatilitas (CV)</div>
+                  <div class="strategy-metric-val${cvPct >= 25 ? " is-danger" : ""}">${fmtPct(cvPct, 1)}</div>
+                </div>
+                <div class="strategy-metric-box">
+                  <div class="strategy-metric-label">MAE Statis 377 Hari</div>
+                  <div class="strategy-metric-val">${mStatic ? fmtRp(mStatic.MAE) : "-"}</div>
+                </div>
+                <div class="strategy-metric-box">
+                  <div class="strategy-metric-label">MAPE Statis 377 Hari</div>
+                  <div class="strategy-metric-val">${mStatic ? fmtPct(mStatic.MAPE) : "-"}</div>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // 2. Seasonal Momentum Calendar (12 months)
+    const seasonalEl = document.getElementById("rec-seasonal-grid");
+    if (seasonalEl) {
+      const monthly = EDA.monthly_mean || [];
+      seasonalEl.innerHTML = monthly
+        .map((row) => {
+          const tiers = [];
+          const rowsHtml = active
+            .map((sk) => {
+              const mean = Number((statsByKey[sk] && statsByKey[sk].Mean) || 0);
+              const val = Number(row[sk] || 0);
+              const delta = mean > 0 ? ((val - mean) / mean) * 100 : 0;
+              const tier = classifySeasonalTier(delta);
+              tiers.push(tier);
+              const sign = delta > 0 ? "+" : "";
+              const perChannelBadge =
+                active.length > 1
+                  ? ` <span class="badge ${tier.badgeCls}">${tier.label}</span>`
+                  : "";
+              return `
+                <div class="seasonal-row">
+                  <span>${escapeHtml(SERIES_META[sk].short)}</span>
+                  <strong>${fmtRp(val)} <span class="seasonal-delta ${tier.deltaCls}">(${sign}${fmtNum(delta, 1)}%)</span>${perChannelBadge}</strong>
+                </div>
+              `;
+            })
+            .join("");
+
+          const singleTier = active.length === 1 ? tiers[0] : null;
+          const cardCls = singleTier
+            ? singleTier.cardCls
+            : tiers.some((t) => t.label === "Tinggi")
+              ? "is-high"
+              : tiers.every((t) => t.label === "Landai")
+                ? "is-low"
+                : "";
+          const headBadge = singleTier
+            ? `<span class="badge ${singleTier.badgeCls}">${singleTier.label}</span>`
+            : "";
+
+          return `
+            <div class="seasonal-card ${cardCls}">
+              <div class="seasonal-head">
+                <span class="seasonal-month">${escapeHtml(row.Month)}</span>
+                ${headBadge}
+              </div>
+              <div class="seasonal-rows">${rowsHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // 3. Budget & Risk Calculator (95% CI)
+    const channelSel = document.getElementById("rec-calc-channel");
+    const monthSel = document.getElementById("rec-calc-month");
+    const kgInput = document.getElementById("rec-calc-kg");
+    const outEl = document.getElementById("rec-calc-output");
+    if (!channelSel || !monthSel || !kgInput || !outEl) return;
+
+    if (state.segment !== "all" && state.recCalcChannel !== state.segment) {
+      state.recCalcChannel = state.segment;
+    }
+    channelSel.value = state.recCalcChannel;
+    const channelMeta = SERIES_META[state.recCalcChannel] || SERIES_META.Cabai_Rawit_Tradisional;
+
+    const months = getRecMonths(state.recCalcChannel);
+    if (!months.includes(state.recCalcMonth)) {
+      state.recCalcMonth = months[0] || "";
+    }
+    monthSel.innerHTML = months
+      .map((m) => `<option value="${escapeHtml(m)}"${m === state.recCalcMonth ? " selected" : ""}>${escapeHtml(formatMonthIndo(m))}</option>`)
+      .join("");
+    kgInput.value = String(state.recCalcKg);
+
+    const rows = ((MOD.future_forecast_360d && MOD.future_forecast_360d[state.recCalcChannel]) || []).filter((r) =>
+      String(r.date || "").startsWith(state.recCalcMonth)
+    );
+    const kg = Math.max(1, Number(state.recCalcKg) || 100);
+    if (!rows.length) {
+      outEl.innerHTML = '<p class="card-sub">Data proyeksi untuk bulan yang dipilih belum tersedia.</p>';
+      return;
+    }
+
+    const avgPred = rows.reduce((acc, r) => acc + Number(r.prediction || 0), 0) / rows.length;
+    const avgUpper = rows.reduce((acc, r) => acc + Number(r.upper_95 || 0), 0) / rows.length;
+    const midCost = avgPred * kg;
+    const riskReserve = Math.max(0, (avgUpper - avgPred) * kg);
+    const maxCost = avgUpper * kg;
+    const isTechnical = state.viewMode === "teknis";
+    const monthLabel = formatMonthIndo(state.recCalcMonth);
+
+    outEl.innerHTML = `
+      <div class="kpi-card ${channelMeta.tone}">
+        <div class="kpi-top">
+          <span class="kpi-label">Estimasi Biaya Tengah</span>
+          <span class="kpi-icon">${svgIcon("target")}</span>
+        </div>
+        <div class="kpi-value">${fmtRp(midCost)}</div>
+        <div class="kpi-meta">${fmtInt(kg)} kg x ${fmtRp(avgPred)}/kg (${escapeHtml(monthLabel)}, rata-rata per kg dibulatkan)</div>
+      </div>
+      <div class="kpi-card ${channelMeta.tone}">
+        <div class="kpi-top">
+          <span class="kpi-label">Cadangan Risiko 95% CI</span>
+          <span class="kpi-icon">${svgIcon("shield")}</span>
+        </div>
+        <div class="kpi-value">${fmtRp(riskReserve)}</div>
+        <div class="kpi-meta">Selisih batas atas 95% CI: ${fmtRp(avgUpper - avgPred)}/kg</div>
+      </div>
+      <div class="kpi-card ${channelMeta.tone}">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Maksimal 95% CI</span>
+          <span class="kpi-icon">${svgIcon("award")}</span>
+        </div>
+        <div class="kpi-value">${fmtRp(maxCost)}</div>
+        <div class="kpi-meta">Batas atas rata-rata ${fmtRp(avgUpper)}/kg${isTechnical ? ` (n=${rows.length} hari proyeksi)` : ""}</div>
+      </div>
+    `;
+  }
+
   /* -------------------- Master Render & Event Wiring -------------------- */
   function renderActiveTab() {
     switch (state.activeTab) {
@@ -2136,6 +2463,9 @@
         break;
       case "test":
         renderTest();
+        break;
+      case "recommendations":
+        renderRecommendations();
         break;
       case "diagnostics":
         renderDiagnostics();
@@ -2160,6 +2490,35 @@
   }
 
   function init() {
+    document.body.dataset.viewMode = state.viewMode;
+    syncTabBarForViewMode(state.viewMode);
+
+    const TECHNICAL_TABS = new Set(["eda", "cv", "diagnostics"]);
+
+    // View Mode Toggle (Ringkas | Teknis)
+    bindSegmentedButtons("view-mode-control", "viewMode", (val) => {
+      state.viewMode = val;
+      document.body.dataset.viewMode = val;
+      syncTabBarForViewMode(val);
+      if (val === "ringkas" && TECHNICAL_TABS.has(state.activeTab)) {
+        state.activeTab = "overview";
+        const tabListEl = document.getElementById("main-tab-list");
+        tabListEl.querySelectorAll("[role='tab']").forEach((b) => {
+          const active = b.dataset.tab === "overview";
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        document.querySelectorAll(".tab-panel").forEach((panel) => {
+          const match = panel.id === "panel-overview";
+          panel.classList.toggle("is-active", match);
+          if (match) panel.removeAttribute("hidden");
+          else panel.setAttribute("hidden", "");
+        });
+      }
+      hideTooltip();
+      renderActiveTab();
+    });
+
     // Top Tabs Navigation
     const tabList = document.getElementById("main-tab-list");
     tabList.querySelectorAll("[role='tab']").forEach((btn) => {
@@ -2228,6 +2587,29 @@
       state.futureHorizon = Number(val);
       renderTest();
     });
+
+    const recChannelSel = document.getElementById("rec-calc-channel");
+    const recMonthSel = document.getElementById("rec-calc-month");
+    const recKgInput = document.getElementById("rec-calc-kg");
+    if (recChannelSel) {
+      recChannelSel.addEventListener("change", () => {
+        state.recCalcChannel = recChannelSel.value;
+        renderRecommendations();
+      });
+    }
+    if (recMonthSel) {
+      recMonthSel.addEventListener("change", () => {
+        state.recCalcMonth = recMonthSel.value;
+        renderRecommendations();
+      });
+    }
+    if (recKgInput) {
+      recKgInput.addEventListener("input", () => {
+        const parsed = Number(recKgInput.value);
+        state.recCalcKg = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+        renderRecommendations();
+      });
+    }
 
     let resizeTimer = null;
     window.addEventListener("resize", () => {
