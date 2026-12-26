@@ -164,6 +164,14 @@
       const span = document.querySelector(`#${id} span`);
       if (span) span.textContent = text;
     });
+    const ovTitle = document.getElementById("overview-section-title");
+    const ovDesc = document.getElementById("overview-section-desc");
+    if (ovTitle) ovTitle.textContent = isRingkas ? "Ringkasan Harga" : "Ringkasan Eksekutif & Audit Data";
+    if (ovDesc) {
+      ovDesc.textContent = isRingkas
+        ? "Perbandingan rata-rata harga, naik-turun harian, dan perkiraan akurasi di pasar tradisional dan modern."
+        : "Ikhtisar performa model juara, perbandingan level dan volatilitas pasar, serta audit kelengkapan data.";
+    }
   }
 
   function svgIcon(name) {
@@ -850,6 +858,7 @@
         const st = stats.find((s) => s.Series === sk);
         const cvPct = st ? (st["Std Dev"] / st.Mean) * 100 : 0;
         const o = EDA.outlier_summary[sk];
+        const jumpCount = o ? o.adjacent_day_pct_change_over_20_count : 0;
         const champ = champions[sk];
         const testDaily = findTestMetric(sk, "static_377day", champ.model);
         const accuracyPct = testDaily && Number.isFinite(testDaily.MAPE) ? 100 - testDaily.MAPE : null;

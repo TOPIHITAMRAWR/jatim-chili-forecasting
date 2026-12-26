@@ -32,7 +32,6 @@
           </div>
           <div class="brand-text">
             <h1>Forecasting Harga Cabai Jawa Timur</h1>
-            <p class="brand-subtitle">Data harian Bank Indonesia (PIHPS), Jan 2022 hingga Feb 2026</p>
           </div>
         </div>
 
@@ -129,8 +128,8 @@
     <section class="tab-panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-btn-overview">
       <div class="section-header-row">
         <div>
-          <h2>Ringkasan Eksekutif &amp; Audit Data</h2>
-          <p class="section-desc">Ikhtisar performa model juara, perbandingan level dan volatilitas pasar, serta audit kelengkapan data.</p>
+          <h2 id="overview-section-title">Ringkasan Harga</h2>
+          <p class="section-desc" id="overview-section-desc">Perbandingan rata-rata harga, naik-turun harian, dan perkiraan akurasi di pasar tradisional dan modern.</p>
         </div>
         <div class="inline-meta-badge" id="overview-scope-badge">Menampilkan: Kedua Kanal Pasar</div>
       </div>
@@ -569,6 +568,12 @@
       </div>
     </section>
   </main>
+
+  <footer class="dashboard-footer" role="contentinfo">
+    <div class="footer-inner">
+      <span>Data harian Bank Indonesia (PIHPS), Jan 2022 hingga Feb 2026</span>
+    </div>
+  </footer>
 
   <!-- Offline Data Payloads -->
   <script src="./data/eda_preprocessing.js"></script>
