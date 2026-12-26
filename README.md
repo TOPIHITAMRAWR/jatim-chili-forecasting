@@ -12,9 +12,7 @@ Open the interactive dashboard directly in your browser (interface text is in In
 
 ### Dashboard Preview (45s Walkthrough)
 
-<video src="assets/video_dashboard.mp4" controls width="100%">
-  Your browser does not support embedded video. <a href="assets/video_dashboard.mp4">Watch or download the demo video</a>.
-</video>
+https://github.com/user-attachments/assets/ea7d0f49-f282-42e3-b926-c68b2278412b
 
 ### Dashboard Features
 
