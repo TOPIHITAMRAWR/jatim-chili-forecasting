@@ -1,96 +1,118 @@
-# Forecasting Harga Cabai Rawit Jawa Timur
+# East Java Bird's Eye Chili Price Forecasting
 
-Proyek Praktikum Analisis Statistika Terapan: komparasi dinamika harga, evaluasi multi-horizon, dan proyeksi musiman **Pasar Tradisional vs Pasar Modern** di Jawa Timur (2022–2026) berbasis data **PIHPS Nasional Bank Indonesia**.
+Applied Statistics final project comparing price dynamics, multi-horizon evaluation, and seasonal projections for **Traditional Market vs Modern Market** chili prices in East Java (2022-2026), built on daily data from **Bank Indonesia PIHPS Nasional**.
 
-## Demo Interaktif (GitHub Pages)
+The original Semester 3 course submission snapshot is preserved under Git tag [`v1.0-uas`](https://github.com/TOPIHITAMRAWR/jatim-chili-forecasting/tree/v1.0-uas).
 
-Buka dashboard secara langsung di browser tanpa instalasi:
+## Live Demo (GitHub Pages)
+
+Open the interactive dashboard directly in your browser (interface text is in Indonesian):
 
 - **Live Dashboard:** [https://topihitamrawr.github.io/jatim-chili-forecasting/dashboard/](https://topihitamrawr.github.io/jatim-chili-forecasting/dashboard/)
 
-### Fitur Dashboard
-Filter segmen global (**Semua Pasar**, **Tradisional**, **Modern**) tersinkronisasi ke seluruh 5 tab:
-1. **Ringkasan & Audit Data** — ringkasan dataset, cakupan kalender, dan perbandingan harga lintas pasar.
-2. **EDA & Stasioneritas** — statistik deskriptif, deteksi outlier, uji stasioneritas, serta analisis ACF/PACF.
-3. **CV & Seleksi Model** — perbandingan kandidat model melalui rolling-origin cross-validation.
-4. **Peramalan & Evaluasi Test** — evaluasi out-of-sample, perbandingan aktual vs prediksi, interval prediksi, serta proyeksi ke depan.
-5. **Diagnostik & Metodologi** — diagnostik residual, kebijakan split/imputasi kausal, dan dokumentasi metodologi.
+### Dashboard Preview (45s Walkthrough)
 
-## Ringkasan Dataset
+<video src="assets/video_dashboard.mp4" controls width="100%">
+  Your browser does not support embedded video. <a href="assets/video_dashboard.mp4">Watch or download the demo video</a>.
+</video>
 
-Data harian harga cabai di Jawa Timur periode **1 Januari 2022 – 12 Februari 2026** (**1.504 hari kalender**):
+### Dashboard Features
 
-| Seri | Sumber Mentah | Baris Tersedia | Hari Kalender Kosong |
+The dashboard uses two display modes (`Ringkas` and `Teknis`) with a synchronized global **Market Channel** filter (`Kanal Pasar`: `Semua`, `Pasar Tradisional`, `Pasar Modern`). Series colors distinguish channels without relying on red warning lines: Amber (`#B45309`) for Traditional Market and Deep Petrol Teal (`#0F5C6E`) for Modern Market.
+
+**Simple Mode (`Ringkas`, 3 tabs):**
+1. **Ringkasan Harga:** average price, daily volatility (CV and spike count above 20%), forecast accuracy, and the full 1,504-day price history.
+2. **Proyeksi Harga:** recursive forward forecast with 95% prediction intervals across 30-, 90-, and 360-day horizons.
+3. **Rekomendasi & Simulasi:** channel-level inventory notes, a 12-month seasonal momentum calendar, and a budget calculator with 95% CI risk reserves.
+
+**Technical Mode (`Teknis`, 6 tabs):**
+1. **Ringkasan & Audit Data:** calendar coverage, train/test lock audit, and descriptive comparisons before and after causal imputation.
+2. **EDA & Stasioneritas:** seasonal profiles, monthly averages, outlier checks, stationarity tests, and ACF/PACF diagnostics.
+3. **CV & Seleksi Model:** candidate model comparison via rolling-origin cross-validation.
+4. **Peramalan & Evaluasi Test:** static 377-day, rolling 7-day, and rolling 1-step holdout evaluation alongside daily and symmetric monthly views.
+5. **Diagnostik & Metodologi:** residual diagnostics, split policy, and causal imputation documentation.
+6. **Rekomendasi:** operational summary and 95% CI budget estimator aligned with the selected channel.
+
+## Dataset Summary
+
+Daily chili price observations in East Java from **January 1, 2022 to February 12, 2026** (**1,504 calendar days**):
+
+| Series | Raw File | Available Rows | Missing Calendar Days |
 | :--- | :--- | :---: | :---: |
-| `Cabai_Rawit_Tradisional` | `final_komoditas_tradisional_cabai_rawit_2022_2026.csv` | 1.417 | 87 |
-| `Cabai_Rawit_Modern` | `final_komoditas_modern_cabai_rawit_2022_2026.csv` | 1.493 | 11 |
-| `Cabai_Merah_Tradisional` | `final_komoditas_tradisional_cabai_merah_2022_2026.csv` | 1.417 | 87 |
-| `Cabai_Merah_Modern` | `final_komoditas_modern_cabai_merah_2022_2026.csv` | 1.493 | 11 |
+| `Cabai_Rawit_Tradisional` | `final_komoditas_tradisional_cabai_rawit_2022_2026.csv` | 1,417 | 87 |
+| `Cabai_Rawit_Modern` | `final_komoditas_modern_cabai_rawit_2022_2026.csv` | 1,493 | 11 |
+| `Cabai_Merah_Tradisional` | `final_komoditas_tradisional_cabai_merah_2022_2026.csv` | 1,417 | 87 |
+| `Cabai_Merah_Modern` | `final_komoditas_modern_cabai_merah_2022_2026.csv` | 1,493 | 11 |
 
-### Pembagian Data (Train / Test Split)
-- **Train:** `2022-01-01` s.d. `2025-01-31` (**1.127 hari**)
-- **Test (Holdout):** `2025-02-01` s.d. `2026-02-12` (**377 hari**, target `NaN` dipertahankan; tidak digunakan saat seleksi model)
-- **Evaluasi Bulanan Simetris:** `2025-02` s.d. `2026-01` (bulan parsial Februari 2026 / 12 hari dikecualikan)
+### Train / Test Split
+- **Train:** `2022-01-01` to `2025-01-31` (**1,127 days**)
+- **Test (Holdout):** `2025-02-01` to `2026-02-12` (**377 days**, original `NaN` targets preserved; locked during model selection)
+- **Symmetric Monthly Evaluation:** `2025-02` to `2026-01` (12 full months; the 12 partial days of February 2026 are excluded)
 
-## Ringkasan Model Terbaik
+## Best Model Summary
 
-Seleksi model dilakukan berdasarkan **rata-rata MAE rolling-origin CV** pada data train (tanpa membuka data test):
+Model selection was ranked by **mean rolling-origin CV MAE** strictly within the training split before opening the test set:
 
-| Seri | Model Terbaik | CV MAE | CV RMSE | CV MAPE | Test MAE (`static_377day`) | Test RMSE | Test MAPE | Test sMAPE |
+| Series | Best Model | CV MAE | CV RMSE | CV MAPE | Test MAE (`static_377day`) | Test RMSE | Test MAPE | Test sMAPE |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `Cabai_Rawit_Tradisional` | Ridge annual Fourier `K=2, alpha=1` + causal lags | 4.082,77 | 4.917,50 | 12,15% | 10.675,28 | 14.748,59 | 25,55% | 27,23% |
-| `Cabai_Rawit_Modern` | Ridge annual Fourier `K=3, alpha=10` + causal lags | 5.286,12 | 6.171,40 | 7,10% | 8.985,06 | 11.487,53 | 11,98% | 12,58% |
+| `Cabai_Rawit_Tradisional` | Ridge annual Fourier `K=2, alpha=1` + causal lags | 4,082.77 | 4,917.50 | 12.15% | 10,675.28 | 14,748.59 | 25.55% | 27.23% |
+| `Cabai_Rawit_Modern` | Ridge annual Fourier `K=3, alpha=10` + causal lags | 5,286.12 | 6,171.40 | 7.10% | 8,985.06 | 11,487.53 | 11.98% | 12.58% |
 
-> Catatan: `n` evaluasi harian test adalah **364** hari (`Cabai_Rawit_Tradisional`, 13 target kosong) dan **376** hari (`Cabai_Rawit_Modern`, 1 target kosong). Interval prediksi 95% menggunakan pendekatan normal berbasis RMSE rolling-origin CV tanpa kalibrasi ke data test.
+> Notes: Daily test evaluation counts are **n = 364** for `Cabai_Rawit_Tradisional` (13 missing targets) and **n = 376** for `Cabai_Rawit_Modern` (1 missing target). Under short-horizon **rolling 1-step** tracking on the same holdout window, MAE drops to **Rp1,051.7** (MAPE **2.54%**) for Traditional Market and **Rp967.9** (MAPE **1.33%**) for Modern Market. The 95% prediction intervals use a normal approximation derived from rolling-origin CV RMSE without calibration on the test set.
 
-## Struktur Direktori
+## Repository Structure
 
 ```text
 jatim-chili-forecasting/
+├── assets/                             # README demo media
+│   └── video_dashboard.mp4             # 45-second interactive dashboard walkthrough
 ├── data/
-│   ├── raw/                        # 4 CSV mentah PIHPS Nasional (2022–2026)
-│   └── processed/                  # Data gabungan, bersih, split train/test, prediksi test & audit JSON
+│   ├── raw/                            # 4 raw PIHPS Nasional CSV files (2022-2026)
+│   └── processed/                      # Merged dataset, clean splits, test predictions, and audit JSON
 ├── notebooks/
-│   ├── 01_eda_and_preprocessing.ipynb   # Audit kalender, imputasi kausal, EDA, outlier, stasioneritas & ACF/PACF
-│   └── 02_modeling_and_evaluation.ipynb # Kandidat model, CV, evaluasi test, diagnostik residual & ekspor JSON
+│   ├── 01_eda_and_preprocessing.ipynb  # Calendar audit, causal imputation, EDA, outliers, ADF/KPSS, ACF/PACF
+│   └── 02_modeling_and_evaluation.ipynb# Candidate models, CV, test evaluation, residual diagnostics, JSON export
 ├── src/
-│   └── data_merger.py              # Penggabungan CSV mentah menjadi master dataset harian
+│   └── data_merger.py                  # Merges raw CSV files into the daily master dataset
 ├── dashboard/
-│   ├── index.html                  # Halaman utama dashboard interaktif
-│   ├── styles.css                  # Styling antarmuka
-│   ├── app.js                      # Logika visualisasi & sinkronisasi filter
-│   ├── forecast_addon.json         # Data tambahan proyeksi
-│   └── data/                       # JSON & JS hasil EDA dan pemodelan untuk dashboard
-├── generate_future_forecast.py     # Pembangkit proyeksi rekursif Ridge 360 hari ke depan
-├── requirements.txt                # Daftar dependensi Python
+│   ├── index.html                      # Interactive dashboard entry point
+│   ├── styles.css                      # Glassmorphic layout and editorial palette
+│   ├── app.js                          # Chart rendering, mode toggles, filter sync, and calculator logic
+│   ├── forecast_addon.json             # Recursive 360-day future forecast payload
+│   └── data/                           # EDA and modeling JSON/JS payloads served to the dashboard
+├── generate_future_forecast.py         # Generates recursive 360-day Ridge projections
+├── requirements.txt                    # Python dependencies
 └── README.md
 ```
 
-## Cara Menjalankan Secara Lokal
+## Running Locally
 
-1. **Instal dependensi Python:**
+1. **Install Python dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
-2. *(Opsional)* **Bangun ulang dataset gabungan:**
+2. *(Optional)* **Rebuild the merged master dataset:**
    ```bash
    python src/data_merger.py
    ```
-3. *(Opsional)* **Bangun ulang proyeksi 360 hari untuk dashboard:**
+3. *(Optional)* **Regenerate the 360-day forecast payload:**
    ```bash
    python generate_future_forecast.py
    ```
-4. **Jalankan server lokal dashboard:**
+4. **Serve the dashboard locally:**
    ```bash
    cd dashboard
-   python -m http.server 8765
+   python -m http.server 8765 --bind 127.0.0.1
    ```
-5. Buka `http://localhost:8765` di browser.
+5. Open `http://127.0.0.1:8765` in your browser.
 
-## Metodologi Singkat
-- **Tanpa kebocoran data (*zero leakage*):** imputasi pada master dataset tidak dilakukan di tahap merge (`imputation_performed: false`); imputasi kausal diterapkan secara terpisah, dan data test baru dibuka setelah seleksi model selesai.
-- **Fitur musiman & lag kausal:** model Ridge memanfaatkan harmonik Fourier tahunan (`K=2` untuk Pasar Tradisional, `K=3` untuk Pasar Modern), lag `(1, 2, 3, 7, 14, 21, 28)`, serta *rolling window* `(7, 30)` hari.
-- **Kebijakan rolling:** histori berkembang (*expanding*), parameter model di-refit pada batas bulan, dan blok evaluasi 7-hari bersifat non-overlapping (dipotong pada batas bulan).
+## Methodology & Limitations
 
-## Sumber Data
-- [Indonesia PIHPS Food Commodity Prices Dataset](https://www.kaggle.com/datasets/muhyusuf1112/indonesia-commodity-price-based-piphs-source) (Kaggle) — bersumber dari **PIHPS Nasional (Pusat Informasi Harga Pangan Strategis) Bank Indonesia**, periode 2022–2026, wilayah Jawa Timur.
+- **Zero leakage:** No imputation is performed during dataset merging (`imputation_performed: false`). Causal forward-fill is applied strictly inside the training split, and the holdout set is opened only after model selection finishes.
+- **Seasonal and causal lag features:** Ridge regression models use annual Fourier harmonics (`K=2` for Traditional Market, `K=3` for Modern Market), causal lags `(1, 2, 3, 7, 14, 21, 28)`, and rolling windows of `(7, 30)` days.
+- **Rolling evaluation policy:** Expanding training history with model refits at month boundaries; 7-day evaluation blocks are non-overlapping and clipped at month boundaries.
+- **Limitations:** Forecasts and budget estimates rely solely on historical price patterns and seasonality from January 2022 to February 2026. Weather shocks, logistics disruptions, and religious holiday demand spikes are not modeled.
+
+## Data Source
+
+- [Indonesia PIHPS Food Commodity Prices Dataset](https://www.kaggle.com/datasets/muhyusuf1112/indonesia-commodity-price-based-piphs-source) (Kaggle), sourced from **PIHPS Nasional (Pusat Informasi Harga Pangan Strategis) Bank Indonesia**, East Java region, 2022-2026.
